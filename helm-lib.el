@@ -2115,6 +2115,22 @@ common directory is returned."
 ;;                    "/home/you/tmp/foo"))
 ;; "/home/you"
 
+(defun helm-executable-find-1 (name)
+  (let ((path (getenv "PATH")))
+    (helm-aand
+     path
+     (cl-loop for p in (split-string path ":")
+              thereis (and (file-directory-p p)
+                           (directory-files p t name)))
+     (if (cdr it) it (car it)))))
+
+(defun helm-executable-find (name &optional default)
+  (let ((exe (executable-find name)))
+    (or exe
+        (helm-aif (helm-executable-find-1 name)
+            (prog1 it (and default (set default it)))
+          (symbol-value default)))))
+
 
 ;;; helm internals
 ;;
