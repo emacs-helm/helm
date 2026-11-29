@@ -1258,8 +1258,10 @@ Used when showing tramp host completions."
 (defun helm-dwim-target-directories ()
   "Provide a list of default targets for `helm-find-files' actions."
   (cl-loop for w in helm-initial-windows
-           for dir = (with-selected-window w default-directory)
-           unless (member dir dirs)
+           ;; Be sure window is still alive (issue#2769).
+           for dir = (and (window-live-p w)
+                          (with-selected-window w default-directory))
+           unless (or (null dir) (member dir dirs))
            collect dir into dirs
            ;; Prevent having helm-ff-default-directory in defaults while we are
            ;; already in it, if it is the only member of list return this list
