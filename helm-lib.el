@@ -2116,6 +2116,7 @@ common directory is returned."
 ;; "/home/you"
 
 (defun helm-executable-find-1 (name)
+  "Try to find an executable in PATH matching NAME."
   (let ((path (getenv "PATH")))
     (helm-aand
      path
@@ -2125,9 +2126,14 @@ common directory is returned."
      (if (cdr it) it (car it)))))
 
 (defun helm-executable-find (name &optional default)
+  "Return executable program matching NAME.
+If not found return the symbol-value of symbol DEFAULT if specified."
   (let ((exe (executable-find name)))
     (or exe
         (helm-aif (helm-executable-find-1 name)
+            ;; Set symbol default to the real value found by
+            ;; helm-executable-find-1 so that we don't have to loop again and
+            ;; again in PATH each time this is called.
             (prog1 it (and default (set default it)))
           (symbol-value default)))))
 
