@@ -317,6 +317,14 @@ NOTE: Probably not supported on some systems (e.g., Windows)."
     (call-process-shell-command
      (format "(%s%s %s &)" cmd new-tab (shell-quote-argument url)))))
 
+(defun helm--browse-url-with-browser (browser var url &optional detached)
+  "Browse URL with browser BROWSER."
+  (let ((exe (helm-executable-find browser var))
+        (fn (if detached #'helm-browse-url-detached #'helm-generic-browser)))
+    (cl-assert exe nil "couldn't find %s executable"
+               (symbol-value var))
+    (funcall fn exe url)))
+
 ;;;###autoload
 (defun helm-browse-url-firefox (url &optional _ignore)
   "Same as `browse-url-firefox' but detach from Emacs.
@@ -327,11 +335,8 @@ not be prompted to kill the Firefox process.
 NOTE: Probably not supported on some systems (e.g., Windows)."
   (interactive (list (read-string "URL: " (browse-url-url-at-point))
                      nil))
-  (let ((exe (helm-executable-find
-              browse-url-firefox-program
-              'browse-url-firefox-program)))
-    (cl-assert exe nil "couldn't find %s executable" browse-url-firefox-program)
-    (helm-browse-url-detached exe url helm-browse-url-firefox-new-window)))
+  (helm--browse-url-with-browser
+   browse-url-firefox-program 'browse-url-firefox-program url t))
 
 ;;;###autoload
 (defun helm-browse-url-opera (url &optional _ignore)
@@ -343,11 +348,8 @@ not be prompted to kill the Opera process.
 NOTE: Probably not supported on some systems (e.g., Windows)."
   (interactive (list (read-string "URL: " (browse-url-url-at-point))
                      nil))
-  (let ((exe (helm-executable-find
-              helm-browse-url-opera-program
-              'helm-browse-url-opera-program)))
-    (cl-assert exe nil "couldn't find %s executable" helm-browse-url-opera-program)
-    (helm-browse-url-detached exe url)))
+  (helm--browse-url-with-browser
+   helm-browse-url-opera-program 'helm-browse-url-opera-program url t))
 
 ;;;###autoload
 (defun helm-browse-url-chromium (url &optional _ignore)
@@ -359,11 +361,8 @@ not be prompted to kill the Chromium process.
 NOTE: Probably not supported on some systems (e.g., Windows)."
   (interactive (list (read-string "URL: " (browse-url-url-at-point))
                      nil))
-  (let ((exe (helm-executable-find
-              helm-browse-url-chromium-program
-              'helm-browse-url-chromium-program)))
-    (cl-assert exe nil "couldn't find %s executable" helm-browse-url-chromium-program)
-    (helm-browse-url-detached exe url)))
+  (helm--browse-url-with-browser
+   helm-browse-url-chromium-program 'helm-browse-url-chromium-program url t))
 
 ;;;###autoload
 (defun helm-browse-url-brave (url &optional _ignore)
@@ -377,12 +376,8 @@ not be prompted to kill the Brave process.
 NOTE: Probably not supported on some systems (e.g., Windows)."
   (interactive (list (read-string "URL: " (browse-url-url-at-point))
                      nil))
-  (let ((exe (helm-executable-find
-              helm-browse-url-brave-program
-              'helm-browse-url-brave-program)))
-    (cl-assert exe nil "couldn't find %s executable"
-               helm-browse-url-brave-program)
-    (helm-browse-url-detached exe url "--new-tab")))
+  (helm--browse-url-with-browser
+   helm-browse-url-brave-program 'helm-browse-url-brave-program url t))
 
 ;;;###autoload
 (defun helm-browse-url-mullvad (url &optional _ignore)
@@ -396,45 +391,29 @@ not be prompted to kill the Mullvad process.
 NOTE: Probably not supported on some systems (e.g., Windows)."
   (interactive (list (read-string "URL: " (browse-url-url-at-point))
                      nil))
-  (let ((exe (helm-executable-find
-              helm-browse-url-mullvad-program
-              'helm-browse-url-mullvad-program)))
-    (cl-assert exe nil "couldn't find %s executable"
-               helm-browse-url-mullvad-program)
-    (helm-browse-url-detached exe url "--new-tab")))
+  (helm--browse-url-with-browser
+   helm-browse-url-mullvad-program 'helm-browse-url-mullvad-program url t))
 
 ;;;###autoload
 (defun helm-browse-url-uzbl (url &optional _ignore)
   "Browse URL with uzbl browser."
   (interactive "sURL: ")
-  (let ((exe (helm-executable-find
-              helm-browse-url-uzbl-program
-              'helm-browse-url-uzbl-program)))
-    (cl-assert exe nil "couldn't find %s executable"
-               helm-browse-url-uzbl-program)
-    (helm-generic-browser url exe "-u")))
+  (helm--browse-url-with-browser
+   helm-browse-url-uzbl-program 'helm-browse-url-uzbl-program url))
 
 ;;;###autoload
 (defun helm-browse-url-conkeror (url &optional _ignore)
   "Browse URL with conkeror browser."
   (interactive "sURL: ")
-  (let ((exe (helm-executable-find
-              helm-browse-url-conkeror-program
-              'helm-browse-url-conkeror-program)))
-    (cl-assert exe nil "couldn't find %s executable"
-               helm-browse-url-conkeror-program)
-    (helm-generic-browser url exe)))
+  (helm--browse-url-with-browser
+   helm-browse-url-conkeror-program 'helm-browse-url-conkeror-program url))
 
 ;;;###autoload
 (defun helm-browse-url-nyxt (url &optional _ignore)
   "Browse URL with nyxt browser."
   (interactive "sURL: ")
-  (let ((exe (helm-executable-find
-              helm-browse-url-nyxt-program
-              'helm-browse-url-nyxt-program)))
-    (cl-assert exe nil "couldn't find %s executable"
-               helm-browse-url-nyxt-program)
-    (helm-generic-browser url exe)))
+  (helm--browse-url-with-browser
+   helm-browse-url-nyxt-program 'helm-browse-url-nyxt-program url))
 
 (defun helm-browse-url-default-browser (url &rest args)
   "Find the first available browser and ask it to load URL."
