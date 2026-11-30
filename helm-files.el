@@ -5897,6 +5897,8 @@ Use it for non-interactive calls of `helm-find-files'."
    'find-alternate-file
    "Switch to Eshell `\\<%s>\\[helm-ff-run-switch-to-shell]'"
    'helm-ff-switch-to-shell
+   "Eshell command on file(s) `\\<%s>\\[helm-ff-run-eshell-command-on-file]' (C-u take all marked as arguments)"
+   'helm-find-files-eshell-command-on-file
    "Find file as root `\\<%s>\\[helm-ff-run-find-file-as-root]'"
    'helm-find-file-as-root
    (lambda () (and (fboundp 'tab-bar-mode)
@@ -5919,6 +5921,7 @@ Use it for non-interactive calls of `helm-find-files'."
     (define-key map (kbd "C-x r b")       'helm-find-files-switch-to-bookmark)
     (define-key map (kbd "M-T")           'helm-ff-run-touch-files)
     (define-key map (kbd "M-e")           'helm-ff-run-switch-to-shell)
+    (define-key map (kbd "M-!")           'helm-ff-run-eshell-command-on-file)
     (define-key map (kbd "C-c o")         'helm-ff-run-switch-other-window)
     (define-key map (kbd "C-c C-o")       'helm-ff-run-switch-other-frame)
     (define-key map (kbd "C-c t")         'helm-ff-toggle-thumbnails)
