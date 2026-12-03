@@ -2760,10 +2760,18 @@ Currently does nothing."
                    (not (string-match "\\`!" fpat))
                    ;; all-completions should return nil if FPAT is a
                    ;; regexp, it is what we expect.
-                   (all-completions fpat collection
-                                    (lambda (x &optional _y)
-                                      (let ((elm (if (listp x) (car x) x)))
-                                        (funcall (or predicate #'identity) elm))))))
+                   (all-completions
+                    fpat collection
+                    (lambda (x &optional y)
+                      (let ((elm (if (listp x) (car x) x)))
+                        (if predicate
+                            ;; We may have a predicate that need to be called
+                            ;; with 2 args (issue#2770).
+                            (condition-case _err
+                                (funcall predicate elm)
+                              (wrong-number-of-arguments
+                               (funcall predicate elm y)))
+                          (identity elm)))))))
          (pattern (helm-aand all (string-match " " string)
                              ;; Returns the part of STRING after space
                              ;; e.g. "foo bar baz" => "bar baz".
@@ -2772,8 +2780,8 @@ Currently does nothing."
             (equal pattern "")) ; e.g. STRING == "foo ".
         all
       (all-completions "" (or all collection)
-                       (lambda (x &optional _y)
-                         ;; Second arg _y is needed when
+                       (lambda (x &optional y)
+                         ;; Second arg y is needed when
                          ;; COLLECTION is a hash-table (Bug#2231)
                          ;; (C-x 8 RET).
                          ;; Elements of COLLECTION may be
@@ -2786,7 +2794,12 @@ Currently does nothing."
                            ;; of strings maybe not supported by
                            ;; PREDICATE (e.g. symbols vs strings).
                            (if (and predicate (null all))
-                               (and (funcall predicate elm)
+                               ;; We may have a predicate that need to be called
+                               ;; with 2 args (issue#2770).
+                               (and (condition-case _err
+                                        (funcall predicate elm)
+                                      (wrong-number-of-arguments
+                                       (funcall predicate elm y)))
                                     ;; ALL is nil so use whole STRING
                                     ;; against COLLECTION.
                                     (helm-mm-match (helm-stringify elm) string))
