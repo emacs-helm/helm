@@ -2796,10 +2796,9 @@ Currently does nothing."
                            (if (and predicate (null all))
                                ;; We may have a predicate that need to be called
                                ;; with 2 args (issue#2770).
-                               (and (condition-case _err
-                                        (funcall predicate elm)
-                                      (wrong-number-of-arguments
-                                       (funcall predicate elm y)))
+                               (and (if (hash-table-p collection)
+                                        (funcall predicate elm y)
+                                      (funcall predicate elm))
                                     ;; ALL is nil so use whole STRING
                                     ;; against COLLECTION.
                                     (helm-mm-match (helm-stringify elm) string))
