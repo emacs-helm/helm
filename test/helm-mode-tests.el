@@ -107,4 +107,13 @@
        1 (point) (point) 0)
       (should (equal (buffer-string) "my-branch:")))))
 
+;; See Issue#2770.
+(ert-deftest helm-mode-test-helm-completion--multi-all-completions-1 ()
+  (let ((table (make-hash-table :test 'equal))
+        (pred (lambda (_key value) (eq value 'keep))))
+    (puthash "foo" 'keep table)
+    (puthash "bar" 'drop table)
+    (should (equal (helm-completion--multi-all-completions-1 "" table pred)
+                   '("foo")))))
+
 ;;; helm-mode-tests.el ends here
