@@ -893,24 +893,30 @@ See `helm-help-hkmap' for supported keys and functions."
 
 ;;; List processing
 ;;
-(defun helm-flatten-list (seq)
-  "Return a list of all single elements of sublists in SEQ.
+(cl-defgeneric helm-flatten-list (seq)
+  "Return a list of all single elements of sublists in SEQ.")
 
-    Example:
-    (helm-flatten-list \\='(1 (2 . 3) nil (4 5 (6) 7) 8 (9 . 10)))
-    => (1 2 3 4 5 6 7 8 9 10)"
-  (let (result)
-    (cl-labels ((flatten
-                 (seq)
-                 (cl-loop for elm in seq
-                          if (consp elm)
-                          do (flatten
-                              (if (atom (cdr elm))
-                                  (list (car elm) (cdr elm))
-                                elm))
-                          else do (and elm (push elm result)))))
-      (flatten seq))
-    (nreverse result)))
+(defun helm--flatten-list-1 (elm)
+  (helm-acase elm
+    (;; A vector.
+     (guard* (vectorp elm))
+     (helm-flatten-list (append elm nil)))
+    (;; A cons cell i.e. '(x . 1).
+     (guard* (and (consp elm) (not (helm-proper-list-p elm))))
+     (helm-flatten-list
+      (list (car elm) (cdr elm))))
+    (;; A list.
+     (guard* (listp elm))
+     (helm-flatten-list elm))
+    (t (list elm))))
+
+(cl-defmethod helm-flatten-list ((seq list))
+  (cl-loop for elm in seq
+           append (helm--flatten-list-1 elm)))
+
+(cl-defmethod helm-flatten-list ((seq vector))
+  (cl-loop for elm across seq
+           append (helm--flatten-list-1 elm)))
 
 (defun helm-mklist (obj)
   "Return OBJ as a proper list.
