@@ -255,7 +255,7 @@ Can be \"--new-tab\" (default), \"--new-window\" or \"--private-window\"."
 ;;; Duckduckgo suggestions
 ;;
 (defvar helm--duckduckgo-suggestions-cache (make-hash-table :test 'equal))
-(defvar helm-duckduckgo-suggestions-url "https://duckduckgo.com/ac/?q='%s'&type=list"
+(defvar helm-duckduckgo-suggestions-url "https://duckduckgo.com/ac/?q=%s&type=list"
   "The url to get suggestions provided by duckduckgo API.
 Its free and no API key is needed.")
 
@@ -266,14 +266,12 @@ Each list once fetched is cached in `helm--duckduckgo-suggestions-cache'."
   (when (re-search-forward "^$" nil t)
     (forward-line 1)
     (puthash helm-pattern
-             (append (list helm-pattern)
-                     ;; The result is a vector like:
-                     ;; ["foo" ["bar" "baz"]] where "foo" is the query and the
-                     ;; next vector contains the results.
-                     (aref (json-parse-string
-                            (buffer-substring (pos-bol) (pos-eol)))
-                           1)
-                     nil)
+             (helm-flatten-list
+              ;; The result is a vector like:
+              ;; ["foo" ["bar" "baz"]] where "foo" is the query and the
+              ;; next vector contains the results.
+              (json-parse-string
+               (buffer-substring (pos-bol) (pos-eol))))
              helm--duckduckgo-suggestions-cache)))
 
 (defun helm-net-get-duckduckgo-suggestions (&optional pattern)
