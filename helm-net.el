@@ -252,6 +252,52 @@ Can be \"--new-tab\" (default), \"--new-window\" or \"--private-window\"."
   (helm-google-suggest-set-candidates "emacs lisp"))
 
 
+;;; Duckduckgo suggestions
+;;
+(defvar helm--duckduckgo-suggestions-cache (make-hash-table :test 'equal))
+(defvar helm-duckduckgo-suggestions-url "https://duckduckgo.com/ac/?q='%s'&type=list"
+  "The url to get suggestions provided by duckduckgo API.
+Its free and no API key is needed.")
+
+(defun helm-net-duckduckgo-parse-suggestions ()
+  "Parse duckduckgo suggestions and return a list of candidates.
+Each list once fetched is cached in `helm--duckduckgo-suggestions-cache'."
+  (goto-char (point-min))
+  (when (re-search-forward "^$" nil t)
+    (forward-line 1)
+    (puthash helm-pattern
+             (append (list helm-pattern)
+                     ;; The result is a vector like:
+                     ;; ["foo" ["bar" "baz"]] where "foo" is the query and the
+                     ;; next vector contains the results.
+                     (aref (json-parse-string
+                            (buffer-substring (pos-bol) (pos-eol)))
+                           1)
+                     nil)
+             helm--duckduckgo-suggestions-cache)))
+
+(defun helm-net-get-duckduckgo-suggestions (&optional pattern)
+  "Get duckduckgo suggestions from `helm-duckduckgo-suggestions-url'.
+PATTERN is only here for debugging purpose."
+  (unless pattern (setq pattern helm-pattern))
+  (unless (string= pattern "")
+    (or (gethash pattern helm--duckduckgo-suggestions-cache)
+        (helm-net--url-retrieve-sync
+         (format helm-duckduckgo-suggestions-url (url-hexify-string pattern))
+         #'helm-net-duckduckgo-parse-suggestions))))
+
+(defvar helm-source-duckduckgo-suggestions
+  (helm-build-sync-source "duckduckgo suggestions"
+    :candidates (lambda ()
+                  (helm-net-get-duckduckgo-suggestions))
+    :match-dynamic t
+    :requires-pattern 3
+    :action (lambda (candidate)
+              (helm-browse-url-firefox
+               (format helm-surfraw-duckduckgo-url
+                       (url-hexify-string candidate)))))
+  "Helm source for DuckDuckGo suggestions.")
+
 ;;; Web browser functions.
 ;;
 ;;
