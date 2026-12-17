@@ -25,6 +25,8 @@
                                (file-name-directory load-file-name)))
   (load-file (expand-file-name "helm-mode-tests.el"
                                (file-name-directory load-file-name)))
+  (load-file (expand-file-name "helm-lib-tests.el"
+                               (file-name-directory load-file-name)))
   (let ((stats (ert-run-tests-batch "^helm")))
     (kill-emacs (ert-stats-completed-unexpected stats))))
 
