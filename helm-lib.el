@@ -902,9 +902,8 @@ See `helm-help-hkmap' for supported keys and functions."
      (guard* (vectorp elm))
      (helm-flatten-list (append elm nil)))
     (;; A cons cell i.e. '(x . 1).
-     (guard* (and (consp elm) (not (helm-proper-list-p elm))))
-     (helm-flatten-list
-      (list (car elm) (cdr elm))))
+     (dst* (x . y))
+     (helm-flatten-list (list x y)))
     (;; A list.
      (guard* (listp elm))
      (helm-flatten-list elm))
