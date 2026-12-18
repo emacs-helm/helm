@@ -911,11 +911,11 @@ See `helm-help-hkmap' for supported keys and functions."
 
 (cl-defmethod helm-flatten-list ((seq list))
   (cl-loop for elm in seq
-           append (helm--flatten-list-1 elm)))
+           nconc (helm--flatten-list-1 elm)))
 
 (cl-defmethod helm-flatten-list ((seq vector))
   (cl-loop for elm across seq
-           append (helm--flatten-list-1 elm)))
+           nconc (helm--flatten-list-1 elm)))
 
 (defun helm-mklist (obj)
   "Return OBJ as a proper list.
