@@ -286,8 +286,7 @@ PATTERN is only here for debugging purpose."
 
 (defvar helm-source-duckduckgo-suggestions
   (helm-build-sync-source "duckduckgo suggestions"
-    :candidates (lambda ()
-                  (helm-net-get-duckduckgo-suggestions))
+    :candidates #'helm-net-get-duckduckgo-suggestions
     :match-dynamic t
     :requires-pattern 3
     :action (lambda (candidate)
