@@ -257,12 +257,14 @@ Each list once fetched is cached in `helm--duckduckgo-suggestions-cache'."
   (when (re-search-forward "^$" nil t)
     (forward-line 1)
     (puthash helm-pattern
-             (helm-flatten-list
-              ;; The result is a vector like:
-              ;; ["foo" ["bar" "baz"]] where "foo" is the query and the
-              ;; next vector contains the results.
-              (json-parse-string
-               (buffer-substring (pos-bol) (pos-eol))))
+             (helm-fast-remove-dups
+              (helm-flatten-list
+               ;; The result is a vector like:
+               ;; ["foo" ["bar" "baz"]] where "foo" is the query and the
+               ;; next vector contains the results.
+               (json-parse-string
+                (buffer-substring (pos-bol) (pos-eol))))
+              :test 'equal)
              helm--duckduckgo-suggestions-cache)))
 
 (defun helm-net-get-duckduckgo-suggestions (&optional pattern)
