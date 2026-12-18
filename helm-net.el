@@ -211,21 +211,6 @@ Can be \"--new-tab\" (default), \"--new-window\" or \"--private-window\"."
          (list (cons (format "Search for '%s' on Google" helm-input)
                      helm-input))))))
 
-(defun helm-ggs-set-number-result (num)
-  (if num
-      (progn
-        (and (numberp num) (setq num (number-to-string num)))
-        (cl-loop for i in (reverse (split-string num "" t))
-              for count from 1
-              append (list i) into C
-              when (= count 3)
-              append (list ",") into C
-              and do (setq count 0)
-              finally return
-              (replace-regexp-in-string
-               "^," "" (mapconcat 'identity (reverse C) ""))))
-    "?"))
-
 (defun helm-google-suggest-action (candidate)
   "Default action to jump to a Google suggested candidate."
   (let ((arg (format helm-google-suggest-search-url
@@ -246,10 +231,6 @@ Can be \"--new-tab\" (default), \"--new-window\" or \"--private-window\"."
     :match-dynamic t
     :keymap 'helm-map
     :requires-pattern 3))
-
-(defun helm-google-suggest-emacs-lisp ()
-  "Try to emacs lisp complete with Google suggestions."
-  (helm-google-suggest-set-candidates "emacs lisp"))
 
 
 ;;; Duckduckgo suggestions
