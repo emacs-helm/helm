@@ -926,19 +926,9 @@ Anonymous functions (lambdas) are treated as single elements."
     (list obj)))
 
 (cl-defun helm-fast-remove-dups (seq &key (test 'eq))
-  "Remove duplicates elements in list SEQ.
+  "Remove duplicates elements in list SEQ with memoization.
 
-This is same as `remove-duplicates' but with memoisation.
-It is much faster, especially in large lists.
-A test function can be provided with TEST argument key.
-Default is `eq'.
-NOTE: Comparison of special Elisp objects (e.g., markers etc.)
-fails because their printed representations which are stored in
-hash-table can't be compared with with the real object in SEQ.
-This is a bug in `puthash' which store the printable
-representation of object instead of storing the object itself,
-this to provide at the end a printable representation of
-hashtable itself."
+A test function can be provided with TEST argument key, default is `eq'."
   (let ((table (make-hash-table :test test)))
     (mapcan (lambda (x)
               (unless (gethash x table)
