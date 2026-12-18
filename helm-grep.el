@@ -1719,21 +1719,15 @@ grep ag."
   (with-helm-buffer
     (let* ((src        (helm-get-current-source))
            (candidates (nthcdr 1 (split-string
-                                  (buffer-substring-no-properties
+                                  (buffer-substring
                                    (point-min) (point-max))
                                   "\n")))
-           (transfo    (helm-get-attr 'filtered-candidate-transformer src))
            (actions    helm-grep-actions)
-           (name       (helm-get-attr 'name src))
-           (directory  (helm-get-attr 'directory src)))
+           (name       (helm-get-attr 'name src)))
       (helm :sources (helm-build-sync-source (format "Search in %s" name)
                        :candidates candidates
                        :keymap 'helm-grep-map
-                       :candidate-transformer
-                       (lambda (candidates)
-                         (let ((helm-grep-default-directory-fn
-                                (lambda () directory)))
-                           (funcall transfo candidates nil)))
+                       :popup-info #'helm-grep-popup-info-fn
                        :action actions)
             :buffer "*helm search ag*"))))
 
