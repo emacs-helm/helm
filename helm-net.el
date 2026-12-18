@@ -291,7 +291,7 @@ PATTERN is only here for debugging purpose."
     :match-dynamic t
     :requires-pattern 3
     :action (lambda (candidate)
-              (helm-browse-url-firefox
+              (helm-browse-url
                (format helm-surfraw-duckduckgo-url
                        (url-hexify-string candidate)))))
   "Helm source for DuckDuckGo suggestions.")
