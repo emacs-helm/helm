@@ -152,7 +152,7 @@ Can be \"--new-tab\" (default), \"--new-window\" or \"--private-window\"."
           (const :tag "New window" "--new-window")
           (const :tag "New private window" "--private-window")))
 
-(defcustom helm-net-curl-switches '("-s" "-L")
+(defcustom helm-net-curl-switches '("-sS" "-i" "-L" "--http1.1" "--compressed")
   "Arguments list passed to curl when using `helm-net-prefer-curl'."
   :group 'helm-net
   :type '(repeat string))
@@ -169,8 +169,18 @@ Can be \"--new-tab\" (default), \"--new-window\" or \"--private-window\"."
 (defun helm-net--url-retrieve-sync (request parser)
   (if helm-net-prefer-curl
       (with-temp-buffer
+        ;; The default arguments used in `helm-net-curl-switches' should ensure
+        ;; a similar output as `url-retrieve'. This allows the PARSER working
+        ;; with both `url-retrieve' and `curl'.
         (apply #'call-process "curl"
-               nil `(t ,helm-net-curl-log-file) nil request helm-net-curl-switches)
+               nil `(t ,helm-net-curl-log-file) nil
+               (append helm-net-curl-switches (list request)))
+        (encode-coding-region
+         (point-min) (point-max)
+         (select-safe-coding-system (point-min) (point-max)))
+        (goto-char (point-min))
+        (while (re-search-forward "$" nil t)
+          (replace-match ""))
         (funcall parser))
       (with-current-buffer (url-retrieve-synchronously request)
         (funcall parser))))
