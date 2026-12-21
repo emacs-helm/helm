@@ -1872,18 +1872,16 @@ directory of FNAME, if PARENT is a number return the parent directory up to
 PARENT level.
 If PARENT is not specified but FNAME doesn't end by a slash, the returned value
 is same as with PARENT."
-  (helm-aif (and fname
-                 (or (and (string= fname "~") "~")
-                     (file-name-directory
-                      (helm-acase parent
-                        ((guard* (numberp it))
-                         (cl-loop repeat it
-                                  for bd = (helm-basedir (or bd fname) t)
-                                  finally return bd))
-                        ((guard* (eq it t))
-                         (directory-file-name fname))
-                        (t fname)))))
-      (file-name-as-directory it)))
+  (when fname
+    (file-name-directory
+     (helm-acase parent
+       ((guard* (and (numberp it) (not (zerop it))))
+        (cl-loop repeat it
+                 for bd = (helm-basedir (or bd fname) t)
+                 finally return bd))
+       ((guard* (eq it t))
+        (directory-file-name (expand-file-name fname)))
+       (t fname)))))
 
 (defun helm-current-directory ()
   "Return current-directory name at point.
