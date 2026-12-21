@@ -31,5 +31,20 @@
   (should (equal (helm-flatten-list '(1 (2 . 3) nil (4 5 (6) 7) 8 (9 . 10) [foo bar]))
                  '(1 2 3 4 5 6 7 8 9 10 foo bar))))
 
+(ert-deftest helm-lib-test-basedir ()
+  (should
+   (and
+    (string= (helm-basedir "~" t)
+             "/home/")
+    (string= (helm-basedir "/home/user/foo/bar/baz/else/foo.txt" 3)
+             "/home/user/foo/bar/")
+    (string= (helm-basedir "/home/user/foo/bar/baz/else/foo.txt" t)
+             "/home/user/foo/bar/baz/else/")
+    (string= (helm-basedir "/home/user/foo/bar/baz/else/foo.txt")
+             "/home/user/foo/bar/baz/else/")
+    (string= (helm-basedir "/home/user/foo/bar/baz/else/" t)
+             "/home/user/foo/bar/baz/")
+    (string= (helm-basedir "/home/user/foo/bar/baz/else/")
+             "/home/user/foo/bar/baz/else/"))))
 
 ;;; helm-lib-tests.el ends here
