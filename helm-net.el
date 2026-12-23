@@ -273,9 +273,16 @@ PATTERN is only here for debugging purpose."
   (unless pattern (setq pattern helm-pattern))
   (unless (string= pattern "")
     (or (gethash pattern helm--duckduckgo-suggestions-cache)
-        (helm-net--url-retrieve-sync
-         (format helm-duckduckgo-suggestions-url (url-hexify-string pattern))
-         #'helm-net-duckduckgo-parse-suggestions))))
+        (let ((buf (ignore-errors
+                     (url-retrieve-synchronously
+                      (format helm-duckduckgo-suggestions-url
+                              (url-hexify-string pattern))
+                      nil t 2))))
+          (when buf
+            (with-current-buffer buf
+              (when (> (point-max) (point-min))
+                (helm-net-duckduckgo-parse-suggestions)))))
+        (list pattern))))
 
 (defvar helm-source-duckduckgo-suggestions
   (helm-build-sync-source "duckduckgo suggestions"
