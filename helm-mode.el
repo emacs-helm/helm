@@ -2971,10 +2971,14 @@ Can be used for `completion-in-region-function' by advicing it with an
                            (completion-metadata-get metadata 'affixation-function)))
                  (docsig (plist-get completion-extra-properties :company-docsig))
                  (helm-truncate-lines (and docsig helm-popup-tip-mode))
-                 (category (or (eq (completion-metadata-get metadata 'category) 'file)
-                               (eq (plist-get completion-extra-properties :category) 'file)))
+                 (category (or (completion-metadata-get metadata 'category)
+                               (plist-get completion-extra-properties :category)))
                  (file-comp-p (or (eq category 'file)
-                                  (helm-guess-filename-at-point)))
+                                  ;; Guess in the buffer being completed, not in
+                                  ;; the buffer of the previous Helm session
+                                  ;; (issue#2772).
+                                  (let ((helm-current-buffer (current-buffer)))
+                                    (helm-guess-filename-at-point))))
                  ;; `completion-all-completions' store the base-size in the last `cdr',
                  ;; so data looks like this: '(a b c d . 0) and (last data) == (d . 0).
                  base-size
